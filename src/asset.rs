@@ -9,10 +9,8 @@ use fs_err as fs;
 use tracing::debug;
 
 use crate::{
-    options::ServeOptions,
-    util::{
-        compression::{compress_brotli, compress_gzip, decompress_brotli},
-        headers::{encoding_qvalue, if_none_match_matches},
+    options::ServeOptions, util::{
+        compression::{compress_brotli, compress_gzip, decompress_brotli}, headers::{encoding_qvalue, if_none_match_matches}, sha256_digest,
     },
 };
 
@@ -166,7 +164,7 @@ impl Asset {
 
         self.read_source_bytes()
             .ok()
-            .map(|bytes| sha256::digest(&bytes))
+            .map(sha256_digest)
     }
 
     /// Get the bytes for the asset, which is possibly compressed in the binary
@@ -262,7 +260,7 @@ impl Asset {
         let encoding = self.negotiate_dynamic_encoding(headers, options);
         let (brotli_bytes, gzip_bytes) = self.encode_dynamic_bytes(&bytes, encoding);
 
-        let etag = sha256::digest(&bytes);
+        let etag = sha256_digest(&bytes);
 
         AssetResponse {
             options,

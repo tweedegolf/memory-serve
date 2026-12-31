@@ -4,10 +4,8 @@ use fs_err as fs;
 use walkdir::WalkDir;
 
 use crate::{
-    options::{COMPRESS_TYPES, MIN_COMPRESS_SIZE},
-    util::{
-        compression::compress_brotli,
-        route::{path_to_content_type, path_to_route},
+    options::{COMPRESS_TYPES, MIN_COMPRESS_SIZE}, util::{
+        compression::compress_brotli, route::{path_to_content_type, path_to_route}, sha256_digest,
     },
 };
 
@@ -97,7 +95,7 @@ pub(super) fn list_assets(
                 return None;
             };
 
-            let etag: String = sha256::digest(&bytes);
+            let etag: String = sha256_digest(&bytes);
             let enable_compression = embed && should_compress && !cfg!(debug_assertions);
 
             let compressed_bytes = if enable_compression {
